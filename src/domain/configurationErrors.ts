@@ -70,7 +70,7 @@ export interface BinaryTargetErrorOptions extends AnalysisErrorOptions {
     | "target_in_use"
     | "load_selection_rejected"
     | BundleTargetConstraint;
-  readonly field?: LoadSelectionIssue["field"];
+  readonly field?: LoadSelectionIssue["field"] | "function_bounds_path";
   readonly infoPlist?: string;
   readonly probedPaths?: readonly string[];
   readonly observedContent?: BinaryTargetObservedContent;
