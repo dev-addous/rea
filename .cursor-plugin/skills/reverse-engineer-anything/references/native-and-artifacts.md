@@ -871,6 +871,10 @@ not combine constants split across instructions, so no match is not proof of
 absence. `truncated: true` means the instruction budget stopped the page;
 continue with `next_cursor`.
 
+`xrefs` covers one address. To find code that uses any byte of a table or
+string, call Ghidra `procedure_references` with its address, `direction:
+"incoming"` and `size`; each edge keeps the exact byte it targets.
+
 A pointer table can refer to writable slots populated by a constructor rather
 than directly to immutable resources. An uninitialized block or an observed zero
 does not establish the slot's later runtime value. Follow `xrefs` and the relevant

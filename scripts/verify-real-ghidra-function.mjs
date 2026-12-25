@@ -237,6 +237,32 @@ async function verifyInstructionSearch(
       );
 }
 
+async function verifyRangeReferences(client, target) {
+  const sources = await functionCall(client, "xrefs", { address: target });
+  if (sources.length === 0)
+    throw new Error(`The range fixture has no reference to ${target}`);
+  const lead = 4;
+  const start = `0x${(BigInt(target) - BigInt(lead)).toString(16)}`;
+  const intoTarget = async (size) => {
+    const { references } = await functionCall(client, "procedure_references", {
+      procedure: start,
+      direction: "incoming",
+      size,
+    });
+    const found = references.filter((edge) => edge.target_address === target);
+    return [...new Set(found.map((edge) => edge.source_address))].sort();
+  };
+  const covered = await intoTarget(lead + 1);
+  const excluded = await intoTarget(lead);
+  if (
+    JSON.stringify(covered) !== JSON.stringify([...sources].sort()) ||
+    excluded.length !== 0
+  )
+    throw new Error(
+      `Ghidra range references missed or overran ${target}: ${JSON.stringify({ sources, covered, excluded })}`,
+    );
+}
+
 export async function verifyDebugFunctionOperations(
   client,
   { procedures, strings, entry },
@@ -334,6 +360,7 @@ export async function verifyDebugFunctionOperations(
   });
   assertReferenceMetadata(outgoing);
   await assertStringXrefs(client, entryString.address);
+  await verifyRangeReferences(client, entryString.address);
 
   const entryDossier = await analyzeEntryDossier(
     client,
