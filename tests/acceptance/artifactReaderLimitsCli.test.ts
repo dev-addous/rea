@@ -32,6 +32,7 @@ import {
 } from "../../src/domain/artifactGraph.js";
 import { artifactInspectionResultSchema } from "../../src/domain/artifactInspection.js";
 import { parseEvidence } from "../../src/domain/evidence.js";
+import { buildExt4Image } from "../fixtures/ext4Image.js";
 import { buildGodotPck } from "../fixtures/godotPck.js";
 import { buildWxapkg } from "../fixtures/wxapkg.js";
 import { workspaceCliTest as test } from "../support/cli/workspaceCliFixture.js";
@@ -186,6 +187,21 @@ const readers: readonly ReaderCase[] = [
     lower: { iso9660: { directory_bytes: 1 } },
     raised: { iso9660: { directory_bytes: 4096 } },
     parameter: "artifact_limits.iso9660.directory_bytes",
+    value: 1,
+  },
+  {
+    format: "ext4",
+    expansionBytes: 25,
+    create: () =>
+      buildExt4Image([
+        { path: "first.bin", data: Buffer.alloc(5) },
+        { path: "second.bin", data: Buffer.alloc(7) },
+        { path: "dir", directory: true },
+        { path: "dir/last.bin", data: Buffer.alloc(13) },
+      ]).bytes,
+    lower: { ext4: { directory_bytes: 1 } },
+    raised: { ext4: { directory_bytes: 4096 } },
+    parameter: "artifact_limits.ext4.directory_bytes",
     value: 1,
   },
   {
