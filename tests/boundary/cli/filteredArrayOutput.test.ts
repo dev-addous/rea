@@ -505,9 +505,9 @@ it.each([
     { kind: "primary", returned: 1, total: 2 },
   ],
   [
-    "inspect_mfc_classes",
+    "inspect_cpp_classes",
     "classes",
-    { kind: "serializable", returned: 1, total: 2 },
+    { kind: "rtti", returned: 1, total: 2 },
   ],
   ["inspect_dwarf_units", "units", {}],
   [
