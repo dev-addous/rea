@@ -335,6 +335,31 @@ it("takes read-ahead ownership only after the request passes admission", async (
   expect(writes).toHaveLength(1);
 });
 
+it("sends as many read-ahead names as the request limit leaves room for", async () => {
+  const params = { procedure: "0x1000" };
+  const request = { id: 1, token: "b".repeat(64), method: "m", params };
+  const names = ["0x1000", '前缀"\\'.repeat(4), "x".repeat(40)];
+  const sentWithin = async (maximum: number) => {
+    const { wire, writes, pending } = harness(limit(maximum));
+    const sent = wire.request("m", params, { decompileReadAhead: names });
+    expect(pending.settle(1, ok(null))).toBe(true);
+    expect((await sent).ok).toBe(true);
+    const [frame = ""] = writes;
+    expect(Buffer.byteLength(frame) - 1).toBeLessThanOrEqual(maximum);
+    return JSON.parse(frame).decompile_read_ahead;
+  };
+  for (const count of [1, 2, 3]) {
+    const kept = names.slice(0, count);
+    const exact = Buffer.byteLength(
+      JSON.stringify({ ...request, decompile_read_ahead: kept }),
+    );
+    expect(await sentWithin(exact)).toEqual(kept);
+    expect(await sentWithin(exact - 1)).toEqual(
+      count === 1 ? undefined : names.slice(0, count - 1),
+    );
+  }
+});
+
 it("writes an abandon frame without registering a reply", () => {
   const { wire, writes, pending } = harness(limit(8_192));
   wire.abandonReadAhead();
